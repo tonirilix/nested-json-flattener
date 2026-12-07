@@ -90,4 +90,19 @@ final class FlattenerTest extends TestCase
         self::assertArrayNotHasKey('person.address.street', $flatData[0]);
         self::assertArrayNotHasKey('person.address.geo.lat', $flatData[0]);
     }
+
+    public function testGetFlatDataKeepsNumericKeys(): void
+    {
+        $flattener = new Flattener();
+        $flattener->setJsonData('{"name":"sales","2019":120,"2020":95}');
+
+        $flatData = $flattener->getFlatData();
+
+        self::assertCount(1, $flatData);
+        self::assertSame([
+            'name' => 'sales',
+            '2019' => 120,
+            '2020' => 95,
+        ], $flatData[0]);
+    }
 }

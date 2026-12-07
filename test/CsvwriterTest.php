@@ -77,4 +77,40 @@ final class CsvwriterTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $writer->writeCsv('custom');
     }
+
+    public function testWriteCsvKeepsNumericKeyColumns(): void
+    {
+        $writer = new Csvwriter();
+        $data = [
+            ['id' => 1, '404' => 'missing'],
+            ['id' => 2, '500' => 'error'],
+        ];
+
+        $fileBase = sys_get_temp_dir() . '/flat_' . uniqid('', true);
+        $csvPath = $fileBase . '.csv';
+
+        try {
+            $writer->writeCsv($fileBase, $data);
+
+            $rows = [];
+            $handle = fopen($csvPath, 'r');
+            self::assertNotFalse($handle);
+
+            while (($row = fgetcsv($handle, 0, ',', '"', '\\')) !== false) {
+                $rows[] = $row;
+            }
+
+            fclose($handle);
+
+            self::assertSame([
+                ['id', '404', '500'],
+                ['1', 'missing', ''],
+                ['2', '', 'error'],
+            ], $rows);
+        } finally {
+            if (file_exists($csvPath)) {
+                unlink($csvPath);
+            }
+        }
+    }
 }
