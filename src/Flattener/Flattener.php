@@ -146,7 +146,7 @@ class Flattener extends FlattenerBase {
         foreach ($data as $key => $value) {
             $currentPath = array_merge($path, array($key));
             $flat = $this->flatten($value, $currentPath);
-            $result = is_array($flat) ? array_merge($result, $flat) : $result;
+            $result = is_array($flat) ? array_replace($result, $flat) : $result;
         }
 
         return $result;

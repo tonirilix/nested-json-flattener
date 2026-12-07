@@ -48,7 +48,7 @@ class Normalizer {
 
         $data = array();
         foreach ($param as $values) {
-            $data[] = array_merge($keys, $values);
+            $data[] = array_replace($keys, $values);
         }
 
         return $data;
